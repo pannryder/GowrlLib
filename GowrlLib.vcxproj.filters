@@ -44,4 +44,9 @@
       <Filter>Header Files\Noise</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="visualtest.cpp">
+      <Filter>Testing</Filter>
+    </ClCompile>
+  </ItemGroup>
 </Project>
