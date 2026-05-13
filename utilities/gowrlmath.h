@@ -1,0 +1,76 @@
+#pragma once
+
+namespace gowrllib
+{
+	namespace util
+	{
+		// Smooth interpolation curve as defined by Ken Perlin
+		// Flattens value to zero slope at t=0 and t=1 in order to prevent grid artifacts
+		inline float fade(float t)
+		{
+			return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f);
+		}
+
+		// Linear interpolation, between a and b by factor t
+		inline float lerp(float a, float b, float t)
+		{
+			return a + t * (b - a);
+		}
+
+		// Clamp x to (lo <-> hi)
+		inline float clamp(float x, float lo, float hi)
+		{
+			return x < lo ? lo : (x > hi ? hi : x);
+		}
+
+		// Fast floor to int
+		inline int fastFloor(float x)
+		{
+			return x > 0 ? static_cast<int>(x) : static_cast<int>(x) - 1;
+		}
+
+		// Fractional part of x (always positive)
+		inline float fract(float x)
+		{
+			return x - static_cast<float>(fastFloor(x));
+		}
+
+		// 2D gradient
+		inline float grad(int hash, float x, float y)
+		{
+			switch (hash & 3)
+			{
+			case 0: return x + y;
+			case 1: return -x + y;
+			case 2: return  x - y;
+			case 3: return -x - y;
+			default: return 0.0f;
+			}
+		}
+
+		// 3D gradiant variant
+		inline float grad(int hash, float x, float y, float z)
+		{
+			switch (hash & 15)
+			{
+			case  0: return  x + y;
+			case  1: return -x + y;
+			case  2: return  x - y;
+			case  3: return -x - y;
+			case  4: return  x + z;
+			case  5: return -x + z;
+			case  6: return  x - z;
+			case  7: return -x - z;
+			case  8: return  y + z;
+			case  9: return -y + z;
+			case 10: return  y - z;
+			case 11: return -y - z;
+			case 12: return  x + y;
+			case 13: return -x + y;
+			case 14: return -y + z;
+			case 15: return -y - z;
+			default: return 0.0f;
+			}
+		}
+	}
+}
