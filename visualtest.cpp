@@ -7,7 +7,7 @@
 /// 
 
 
-// 2D Perlin Noise
+// 2D Noise
 int main()
 {
 	//output size
@@ -18,7 +18,7 @@ int main()
 	const float scale = 0.01f;
 
 	// output file
-	std::ofstream file("simplex_2D.ppm");
+	std::ofstream file("voronoi_2D.ppm");
 
 	// PPM header
 	file << "P3\n" << width << " " << height << "\n255\n";
@@ -26,7 +26,7 @@ int main()
 	for (int y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
 			// noiseNorm returns [0, 1], multiply to [0, 255]
-			int v = static_cast<int>(gowrllib::Simplex::noiseNorm(x * scale, y * scale) * 255);
+			int v = static_cast<int>(gowrllib::Voronoi::noiseNorm(x * scale, y * scale) * 255);
 			file << v << " " << v << " " << v << " ";
 		}
 		file << "\n";

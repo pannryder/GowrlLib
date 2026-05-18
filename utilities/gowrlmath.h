@@ -4,6 +4,43 @@ namespace gowrllib
 {
 	namespace util
 	{
+		// Fast min
+		inline float fastMin(float x, float y) 
+		{
+			return x < y ? x : y;
+		}
+
+		// Fast max
+		inline float fastMax(float x, float y)
+		{
+			return x > y ? x : y;
+		}
+
+		// Fast abs
+		inline float fastAbs(float f)
+		{
+			return f < 0 ? -f : f;
+		}
+
+		// Fast square root
+		inline float fastSqrt(float a) {
+			const float TREHS = 1.5F;
+
+			float x2 = a * 0.5F,
+				y = a;
+
+			long int i = *(long*)&y;
+
+			i = 0x5f3759df - (i >> 1);
+
+			y = *(float*)&i;
+
+			y = y * (TREHS - (x2 * y * y));
+			y = y * (TREHS - (x2 * y * y));
+
+			return y;
+		}
+
 		// Smooth interpolation curve as defined by Ken Perlin
 		// Flattens value to zero slope at t=0 and t=1 in order to prevent grid artifacts
 		inline float fade(float t)
