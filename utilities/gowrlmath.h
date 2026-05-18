@@ -23,11 +23,12 @@ namespace gowrllib
 		}
 
 		// Fast square root
+		// famously from Quake
 		inline float fastSqrt(float a) {
 			const float TREHS = 1.5F;
 
-			float x2 = a * 0.5F,
-				y = a;
+			float x2 = a * 0.5f;
+			float y = a;
 
 			long int i = *(long*)&y;
 
@@ -38,7 +39,7 @@ namespace gowrllib
 			y = y * (TREHS - (x2 * y * y));
 			y = y * (TREHS - (x2 * y * y));
 
-			return y;
+			return a * y;
 		}
 
 		// Smooth interpolation curve as defined by Ken Perlin

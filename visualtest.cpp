@@ -7,32 +7,67 @@
 /// 
 
 
-// 2D Noise
-int main()
-{
-	//output size
-	const int width = 256;
-	const int height = 256;
+//// 2D Noise (Perlin and Simplex)
+//int main()
+//{
+//	//output size
+//	const int width = 256;
+//	const int height = 256;
+//
+//	// output noise scale
+//	const float scale = 0.01f;
+//
+//	// output file
+//	std::ofstream file("simplex_2D.ppm");
+//
+//	// PPM header
+//	file << "P3\n" << width << " " << height << "\n255\n";
+//
+//	for (int y = 0; y < height; y++) {
+//		for (int x = 0; x < width; x++) {
+//			// noiseNorm returns [0, 1], multiply to [0, 255]
+//			int v = static_cast<int>(gowrllib::Simplex::noiseNorm(x * scale, y * scale) * 255);
+//			file << v << " " << v << " " << v << " ";
+//		}
+//		file << "\n";
+//	}
+//
+//	file.close();
+//
+//	return 0;
+//}
 
-	// output noise scale
-	const float scale = 0.01f;
+// Voronoi noise
+int main() {
+    const int width = 256;
+    const int height = 256;
+    const float scale = 0.05f;
 
-	// output file
-	std::ofstream file("voronoi_2D.ppm");
+    std::ofstream f1_file("voronoi_f1.ppm");
+    std::ofstream f2_file("voronoi_f2.ppm");
+    std::ofstream border_file("voronoi_border.ppm");
 
-	// PPM header
-	file << "P3\n" << width << " " << height << "\n255\n";
+    f1_file << "P3\n" << width << " " << height << "\n255\n";
+    f2_file << "P3\n" << width << " " << height << "\n255\n";
+    border_file << "P3\n" << width << " " << height << "\n255\n";
 
-	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x++) {
-			// noiseNorm returns [0, 1], multiply to [0, 255]
-			int v = static_cast<int>(gowrllib::Voronoi::noiseNorm(x * scale, y * scale) * 255);
-			file << v << " " << v << " " << v << " ";
-		}
-		file << "\n";
-	}
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            float fx = x * scale;
+            float fy = y * scale;
 
-	file.close();
+            int f1 = static_cast<int>(gowrllib::Voronoi::noise(fx, fy, gowrllib::VoronoiOutput::F1) * 255);
+            int f2 = static_cast<int>(gowrllib::Voronoi::noise(fx, fy, gowrllib::VoronoiOutput::F2) * 255);
+            int b = static_cast<int>(gowrllib::Voronoi::noise(fx, fy, gowrllib::VoronoiOutput::F2MinusF1) * 255);
 
-	return 0;
+            f1_file << f1 << " " << f1 << " " << f1 << " ";
+            f2_file << f2 << " " << f2 << " " << f2 << " ";
+            border_file << b << " " << b << " " << b << " ";
+        }
+        f1_file << "\n";
+        f2_file << "\n";
+        border_file << "\n";
+    }
+
+    return 0;
 }

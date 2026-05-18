@@ -6,6 +6,27 @@ namespace gowrllib
 {
 	class Simplex
 	{
+		// Skewing and unskewing factors
+		static constexpr float F2 = 0.366025403f; // F2 = (sqrt(3) - 1) / 2
+		static constexpr float G2 = 0.211324865f; // G2 = (3 - sqrt(3)) / 6   = F2 / (1 + 2 * K)
+		static constexpr float F3 = 1.0f / 3.0f;
+		static constexpr float G3 = 1.0f / 6.0f;
+
+		static float contribution(int gi, float x, float y) {
+			float t = 0.5f - x * x - y * y;
+			if (t < 0.0f) return 0.0f;
+			t *= t;
+			return t * t * util::grad(gi, x, y);
+		}
+
+		static float contribution(int gi, float x, float y, float z)
+		{
+			float t = 0.6f - x * x - y * y - z * z;
+			if (t < 0) return 0.0f;
+			t *= t;
+			return t * t * util::grad(gi, x, y, z);
+		}
+
 	public:
 
 		////////////////////////
@@ -14,13 +35,6 @@ namespace gowrllib
 		///////////////////////////////////////////////////
 		static float noise(float x, float y) 
 		{
-			// The corners
-			float n0, n1, n2;
-
-			// Skewing and unskewing factors
-			static const float F2 = 0.366025403f;  // F2 = (sqrt(3) - 1) / 2
-			static const float G2 = 0.211324865f;  // G2 = (3 - sqrt(3)) / 6   = F2 / (1 + 2 * K)
-
 			// Skew input space to determine cell location
 			float s = (x + y) * F2;
 			float xs = x + s;
@@ -28,7 +42,7 @@ namespace gowrllib
 			int32_t i = util::fastFloor(xs);
 			int32_t j = util::fastFloor(ys);
 
-			// Unscew origin back into xy space
+			// Unskew origin back into xy space
 			float t = static_cast<float>(i + j) * G2;
 			float X0 = i - t;
 			float Y0 = j - t;
@@ -61,41 +75,10 @@ namespace gowrllib
 			int gi2 = util::hash((i + 1), (j + 1));
 
 
-			// Calculate contribution from corner 1
-			float t0 = 0.5f - x0 * x0 - y0 * y0;
-			if (t0 < 0.0f) 
-			{
-				n0 = 0.0f;
-			}
-			else 
-			{
-				t0 *= t0;
-				n0 = t0 * t0 * util::grad(gi0, x0, y0);
-			}
-
-			// Calculate contribution from corner 2
-			float t1 = 0.5f - x1 * x1 - y1 * y1;
-			if (t1 < 0.0f)
-			{
-				n1 = 0.0f;
-			}
-			else
-			{
-				t1 *= t1;
-				n1 = t1 * t1 * util::grad(gi1, x1, y1);
-			}
-
-			// Calculate contribution from corner 3
-			float t2 = 0.5f - x2 * x2 - y2 * y2;
-			if (t2 < 0.0f)
-			{
-				n2 = 0.0f;
-			}
-			else
-			{
-				t2 *= t2;
-				n2 = t2 * t2 * util::grad(gi2, x2, y2);
-			}
+			// Calculate contributions from corners
+			float n0 = contribution(gi0, x0, y0);
+			float n1 = contribution(gi1, x1, y1);
+			float n2 = contribution(gi2, x2, y2);
 
 			// Combine contributions to get final noise
 			return 45.23065f * (n0 + n1 + n2);
@@ -108,12 +91,6 @@ namespace gowrllib
 		///////////////////////////////////////////////////
 		static float noise(float x, float y, float z)
 		{
-			// The corners
-			float n0, n1, n2, n3;
-
-			// Skewing and unskewing factors
-			static const float F3 = 1.0f / 3.0f;
-			static const float G3 = 1.0f / 6.0f;
 
 			// Skew input space to determine cell location
 			float s = (x + y + z) * F3;
@@ -122,7 +99,7 @@ namespace gowrllib
 			int k = util::fastFloor(z + s);
 			float t = (i + j + k) * G3;
 
-			// Unscew origin back into xyz space
+			// Unskew origin back into xyz space
 			float X0 = i - t;
 			float Y0 = j - t;
 			float Z0 = k - t;
@@ -191,49 +168,11 @@ namespace gowrllib
 			int gi3 = util::hash((i + 1), (j + 1), (k + 1));
 
 			// Calculate contribution from corners
-			float t0 = 0.6f - x0 * x0 - y0 * y0 - z0 * z0;
-			if (t0 < 0) 
-			{
-				n0 = 0.0;
-			}
-			else 
-			{
-				t0 *= t0;
-				n0 = t0 * t0 * util::grad(gi0, x0, y0, z0);
-			}
-
-			float t1 = 0.6f - x1 * x1 - y1 * y1 - z1 * z1;
-			if (t1 < 0) 
-			{
-				n1 = 0.0;
-			}
-			else 
-			{
-				t1 *= t1;
-				n1 = t1 * t1 * util::grad(gi1, x1, y1, z1);
-			}
-
-			float t2 = 0.6f - x2 * x2 - y2 * y2 - z2 * z2;
-			if (t2 < 0) 
-			{
-				n2 = 0.0;
-			}
-			else 
-			{
-				t2 *= t2;
-				n2 = t2 * t2 * util::grad(gi2, x2, y2, z2);
-			}
-
-			float t3 = 0.6f - x3 * x3 - y3 * y3 - z3 * z3;
-			if (t3 < 0) 
-			{
-				n3 = 0.0;
-			}
-			else 
-			{
-				t3 *= t3;
-				n3 = t3 * t3 * util::grad(gi3, x3, y3, z3);
-			}
+			// The falloff radius in 3D changes from 0.5f to 0.6f to avoid discontinuities.
+			float n0 = contribution(gi0, x0, y0, z0);
+			float n1 = contribution(gi1, x1, y1, z1);
+			float n2 = contribution(gi2, x2, y2, z2);
+			float n3 = contribution(gi3, x3, y3, z3);
 
 			// Combine contributions to get final noise
 			return 32.0f * (n0 + n1 + n2 + n3);
