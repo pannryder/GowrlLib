@@ -6,6 +6,8 @@
 /// to test such, I shall be exporting the test as a .ppm file
 /// 
 
+
+// 2D Perlin Noise
 int main()
 {
 	//output size
@@ -13,10 +15,10 @@ int main()
 	const int height = 256;
 
 	// output noise scale
-	const float scale = 0.1f;
+	const float scale = 0.01f;
 
 	// output file
-	std::ofstream file("test_image.ppm");
+	std::ofstream file("simplex_2D.ppm");
 
 	// PPM header
 	file << "P3\n" << width << " " << height << "\n255\n";
@@ -24,7 +26,7 @@ int main()
 	for (int y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
 			// noiseNorm returns [0, 1], multiply to [0, 255]
-			int v = static_cast<int>(gowrllib::Perlin::noiseNorm(x * scale, y * scale) * 255);
+			int v = static_cast<int>(gowrllib::Simplex::noiseNorm(x * scale, y * scale) * 255);
 			file << v << " " << v << " " << v << " ";
 		}
 		file << "\n";

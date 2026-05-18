@@ -53,5 +53,10 @@ namespace gowrllib
 		{
 			return PERM[PERM[x & 255] + (y & 255)];
 		}
+
+		inline uint8_t hash (int x)
+		{
+			return PERM[x & 255];
+		}
 	}
 }
