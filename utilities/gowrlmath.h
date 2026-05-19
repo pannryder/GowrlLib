@@ -23,7 +23,7 @@ namespace gowrllib
 		}
 
 		// Fast square root
-		// famously from Quake
+		// famously from Quake 3
 		inline float fastSqrt(float a) {
 			const float TREHS = 1.5F;
 

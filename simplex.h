@@ -193,6 +193,68 @@ namespace gowrllib
 		{
 			return noise(x, y, z) * 0.5f + 0.5f;
 		}
+
+		//////////////////////////
+		/// Fractal variants ///////////////////////
+		/// Adds octaves for more detailed noise ///
+		/// Uses base simplex					 ///
+		////////////////////////////////////////////
+
+		/// 2D Fractal simplex noise, can output detailed cloud-like noise
+		static float noiseFrac(float x, float y, int octave, float persistence, float detail)
+		{
+			float res = 0;
+			float frequency = 1;
+			float amplitude = 1;
+			float maxValue = 0;
+
+			for (int i = 0; i < octave; i++)
+			{
+				res += noise(x * frequency, y * frequency) * amplitude;
+
+				maxValue += amplitude;
+
+				amplitude *= persistence; // Decreases influence of finer details
+				frequency *= detail; // Increase level of detail
+			}
+
+			// Normalize result
+			return res / maxValue;
+		}
+
+		/// 3D Fractal simplex noise, can output detailed cloud-like noise
+		static float noiseFrac(float x, float y, float z, int octave, float persistence, float detail)
+		{
+			float res = 0;
+			float frequency = 1;
+			float amplitude = 1;
+			float maxValue = 0;
+
+			for (int i = 0; i < octave; i++)
+			{
+				res += noise(x * frequency, y * frequency, z * frequency) * amplitude;
+
+				maxValue += amplitude;
+
+				amplitude *= persistence; // Decreases influence of finer details
+				frequency *= detail; // Increase level of detail
+			}
+
+			// Normalize result
+			return res / maxValue;
+		}
+
+		/// Normalized 2D fractal variant for texture output
+		static float noiseFracNorm(float x, float y, int octave, float persistence, float detail)
+		{
+			return noiseFrac(x, y, octave, persistence, detail) * 0.5f + 0.5f;
+		}
+
+		/// Normalized 3D fractal variant for texture output
+		static float noiseFracNorm(float x, float y, float z, int octave, float persistence, float detail)
+		{
+			return noiseFrac(x, y, z, octave, persistence, detail) * 0.5f + 0.5f;
+		}
 	};
 
 }

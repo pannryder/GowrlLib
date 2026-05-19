@@ -9,7 +9,15 @@ namespace gowrllib
 	{
 		F1, // distance to nearest point
 		F2, // distance to second nearest
-		F2MinusF1 // difference (cell border highlighting)
+		F2MinusF1, // difference (cell border highlighting)
+		Diagram,
+	};
+
+	enum class VoronoiCalc
+	{
+		Euclidean,
+		Manhattan,
+		Chebyshev
 	};
 	class Voronoi
 	{
@@ -20,13 +28,16 @@ namespace gowrllib
 		/// Returns a value roughly in range of -1 to 1 ///
 		///////////////////////////////////////////////////
 
-		static float noise(float x, float y, VoronoiOutput output = VoronoiOutput::F1)
+		static float noise(float x, float y, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean)
 		{
 			int xi = util::fastFloor(x);
 			int yi = util::fastFloor(y);
 
 			float f1 = 1e9f; // nearest distance, start at infinity
 			float f2 = 1e9f; // second nearest
+
+			int CX = 0;
+			int CY = 0;
 
 			// Search in 3x3 neighbourhood of cells
 			for (int dy = -1; dy <= 1; dy++)
@@ -40,16 +51,38 @@ namespace gowrllib
 					float fx = cx + util::fract(util::hash(cx, cy) * (1.0f / 255.0f));
 					float fy = cy + util::fract(util::hash(cx + 127, cy) * (1.0f / 255.0f));
 
-					// Distance from sample point to this seeded point
+					
 					float distX = x - fx;
 					float distY = y - fy;
-					float dist = util::fastSqrt(distX * distX + distY * distY);
+					float dist = 0.0f;
+
+					switch (calc){
+					case VoronoiCalc::Manhattan:
+						{
+						// Distance from sample point to this seeded point (Manhattan)
+						dist = fabsf(distX) + fabsf(distY);
+						break;
+						}
+					case VoronoiCalc::Euclidean:
+						{
+						// Distance from sample point to this seeded point (Euclidean)
+						dist = util::fastSqrt(distX * distX + distY * distY);
+						break;
+						}
+					case VoronoiCalc::Chebyshev:
+						{
+						dist = util::fastMax(fabsf(distX), fabsf(distY));
+						break;
+						}
+					}
 
 					// Update f1 and f2
 					if (dist < f1)
 					{
 						f2 = f1; //old nearest becomes the second nearest
 						f1 = dist;
+						CX = cx;
+						CY = cy;
 					}
 					else if (dist < f2)
 					{
@@ -59,7 +92,7 @@ namespace gowrllib
 				}
 			}
 
-			return selectOutput(f1, f2, output);
+			return selectOutput(f1, f2, CX, CY, output);
 		}
 
 
@@ -67,7 +100,7 @@ namespace gowrllib
 		/// 2D Voronoi Noise //////////////////////////////
 		/// Returns a value roughly in range of -1 to 1 ///
 		///////////////////////////////////////////////////
-		static float noise(float x, float y, float z, VoronoiOutput output = VoronoiOutput::F1)
+		static float noise(float x, float y, float z, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean)
 		{
 			int xi = util::fastFloor(x);
 			int yi = util::fastFloor(y);
@@ -75,6 +108,9 @@ namespace gowrllib
 
 			float f1 = 1e9f; // nearest distance, start at infinity
 			float f2 = 1e9f; // second nearest
+			
+			int CX = 0;
+			int CY = 0;
 
 			// Search in 3x3 neighbourhood of cells
 			for (int dz = -1; dz <= 1; dz++)
@@ -96,12 +132,37 @@ namespace gowrllib
 						float distX = x - fx;
 						float distY = y - fy;
 						float distZ = z - fz;
-						float dist = util::fastSqrt(distX * distX + distY * distY + distZ * distZ);
+
+						float dist = 0.0f;
+
+						switch (calc)
+						{
+						case VoronoiCalc::Manhattan:
+							{
+								// Distance from sample point to this seeded point (Manhattan)
+								dist = fabsf(distX) + fabsf(distY) + fabsf(distZ);
+								break;
+							}
+						case VoronoiCalc::Euclidean:
+							{
+							// Distance from sample point to this seeded point (Euclidean)
+								dist = util::fastSqrt(distX * distX + distY * distY + distZ * distZ);
+								break;
+							}
+						case VoronoiCalc::Chebyshev:
+						{
+							dist = util::fastMax(util::fastMax(fabsf(distX), fabsf(distZ)), util::fastMax(fabsf(distY), fabsf(distZ)));
+							break;
+						}
+						}
+
 
 						if (dist < f1) 
 						{
 							f2 = f1;
 							f1 = dist;
+							CX = cx;
+							CY = cy;
 						}
 						else if (dist < f2) 
 						{
@@ -112,7 +173,7 @@ namespace gowrllib
 				}
 			}
 
-			return selectOutput(f1, f2, output);
+			return selectOutput(f1, f2, CX, CY, output);
 		}
 
 	private :
@@ -122,7 +183,7 @@ namespace gowrllib
 		/// the max possible distance across a cell is ~1.4 (sqrt(2)) ///
 		/////////////////////////////////////////////////////////////////
 
-		static float selectOutput(float f1, float f2, VoronoiOutput output) {
+		static float selectOutput(float f1, float f2, int CX, int CY, VoronoiOutput output) {
 			switch (output) {
 			case VoronoiOutput::F1:
 				return util::clamp(f1, 0.0f, 1.0f);
@@ -130,6 +191,8 @@ namespace gowrllib
 				return util::clamp(f2, 0.0f, 1.0f);
 			case VoronoiOutput::F2MinusF1:
 				return util::clamp(f2 - f1, 0.0f, 1.0f);
+			case VoronoiOutput::Diagram:
+				return util::fract(util::hash(CX, CY) * (1.0f / 225.0f));
 			default:
 				return 0.0f;
 			}
