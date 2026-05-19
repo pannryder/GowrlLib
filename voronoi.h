@@ -47,7 +47,7 @@ namespace gowrllib
 					int cx = xi + dx;
 					int cy = yi + dy;
 
-					// Random seed generation
+					// "Random" seed generation
 					float fx = cx + util::fract(util::hash(cx, cy) * (1.0f / 255.0f));
 					float fy = cy + util::fract(util::hash(cx + 127, cy) * (1.0f / 255.0f));
 
@@ -60,7 +60,7 @@ namespace gowrllib
 					case VoronoiCalc::Manhattan:
 						{
 						// Distance from sample point to this seeded point (Manhattan)
-						dist = fabsf(distX) + fabsf(distY);
+						dist = util::fastAbs(distX) + util::fastAbs(distY);
 						break;
 						}
 					case VoronoiCalc::Euclidean:
@@ -71,7 +71,7 @@ namespace gowrllib
 						}
 					case VoronoiCalc::Chebyshev:
 						{
-						dist = util::fastMax(fabsf(distX), fabsf(distY));
+						dist = util::fastMax(util::fastAbs(distX), util::fastAbs(distY));
 						break;
 						}
 					}
@@ -123,7 +123,7 @@ namespace gowrllib
 						int cy = yi + dy;
 						int cz = zi + dz;
 
-						// Random seed generation
+						// "Random" seed generation
 						float fx = cx + util::fract(util::hash(cx, cy, cz) * (1.0f / 255.0f));
 						float fy = cy + util::fract(util::hash(cx + 127, cy, cz) * (1.0f / 255));
 						float fz = cz + util::fract(util::hash(cx, cy + 127, cz) * (1.0f / 255));
@@ -140,7 +140,7 @@ namespace gowrllib
 						case VoronoiCalc::Manhattan:
 							{
 								// Distance from sample point to this seeded point (Manhattan)
-								dist = fabsf(distX) + fabsf(distY) + fabsf(distZ);
+								dist = util::fastAbs(distX) + util::fastAbs(distY) + util::fastAbs(distZ);
 								break;
 							}
 						case VoronoiCalc::Euclidean:
@@ -151,7 +151,7 @@ namespace gowrllib
 							}
 						case VoronoiCalc::Chebyshev:
 						{
-							dist = util::fastMax(util::fastMax(fabsf(distX), fabsf(distZ)), util::fastMax(fabsf(distY), fabsf(distZ)));
+							dist = util::fastMax(util::fastMax(util::fastAbs(distX), util::fastAbs(distZ)), util::fastMax(util::fastAbs(distY), util::fastAbs(distZ)));
 							break;
 						}
 						}
@@ -174,6 +174,27 @@ namespace gowrllib
 			}
 
 			return selectOutput(f1, f2, CX, CY, output);
+		}
+
+		static float noiseFrac(float x, float y, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int octave = 1, float persistence = 1.0f, float detail = 1.0f)
+		{
+			float res = 0;
+			float frequency = 1;
+			float amplitude = 1;
+			float maxValue = 0;
+
+			for (int i = 0; i < octave; i++)
+			{
+				res += noise(x * frequency, y * frequency, output, calc) * amplitude;
+
+				maxValue += amplitude;
+
+				amplitude *= persistence; // Decreases influence of finer details
+				frequency *= detail; // Increase level of detail
+			}
+
+			// Normalize result
+			return res / maxValue;
 		}
 
 	private :

@@ -10,7 +10,7 @@
 
 
 // 2D Noise (Perlin and Simplex)
-int main()
+int maina()
 {
 	auto start = std::chrono::high_resolution_clock::now();
 	//output size
@@ -46,16 +46,16 @@ int main()
 }
 
 // Voronoi noise
-int maina() {
+int main() {
     auto start = std::chrono::high_resolution_clock::now();
     const int width = 256;
     const int height = 256;
     const float scale = 0.05f;
 
-    std::ofstream f1_file("testImages/voronoi_f1_euc.ppm");
-    std::ofstream f2_file("testImages/voronoi_f2_euc.ppm");
-    std::ofstream border_file("testImages/voronoi_border_euc.ppm");
-    std::ofstream diagram_file("testImages/voronoi_diagram_euc.ppm");
+    std::ofstream f1_file("testImages/voronoi_f1_euc_fractest.ppm");
+    std::ofstream f2_file("testImages/voronoi_f2_euc_fractest.ppm");
+    std::ofstream border_file("testImages/voronoi_border_euc_fractest.ppm");
+    std::ofstream diagram_file("testImages/voronoi_diagram_euc_fractest.ppm");
 
     f1_file << "P3\n" << width << " " << height << "\n255\n";
     f2_file << "P3\n" << width << " " << height << "\n255\n";
@@ -69,10 +69,10 @@ int maina() {
 
             gowrllib::VoronoiCalc calc = gowrllib::VoronoiCalc::Euclidean;
 
-            int f1 = static_cast<int>(gowrllib::Voronoi::noise(fx, fy, gowrllib::VoronoiOutput::F1, calc) * 255);
-            int f2 = static_cast<int>(gowrllib::Voronoi::noise(fx, fy, gowrllib::VoronoiOutput::F2, calc) * 255);
-            int b = static_cast<int>(gowrllib::Voronoi::noise(fx, fy, gowrllib::VoronoiOutput::F2MinusF1, calc) * 255);
-            int d = static_cast<int>(gowrllib::Voronoi::noise(fx, fy, gowrllib::VoronoiOutput::Diagram, calc) * 255);
+            int f1 = static_cast<int>(gowrllib::Voronoi::noiseFrac(fx, fy, gowrllib::VoronoiOutput::F1, calc, 4, 0.5f, 2.0f) * 255);
+            int f2 = static_cast<int>(gowrllib::Voronoi::noiseFrac(fx, fy, gowrllib::VoronoiOutput::F2, calc, 4, 0.5f, 2.0f) * 255);
+            int b = static_cast<int>(gowrllib::Voronoi::noiseFrac(fx, fy, gowrllib::VoronoiOutput::F2MinusF1, calc, 4, 0.5f, 2.0f) * 255);
+            int d = static_cast<int>(gowrllib::Voronoi::noiseFrac(fx, fy, gowrllib::VoronoiOutput::Diagram, calc, 4, 0.5f, 2.0f) * 255);
 
             f1_file << f1 << " " << f1 << " " << f1 << " ";
             f2_file << f2 << " " << f2 << " " << f2 << " ";
