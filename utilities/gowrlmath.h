@@ -112,20 +112,17 @@ namespace gowrllib
 		}
 
 		// Seed generation
-		// Converts a seed integer into a large coordinate offset
-		// Uses large primes to avoid patterns at low seed values
-
 		// 2D seed gen
 		inline void seedOffset(int seed, float& offsetX, float& offsetY) {
-			offsetX = (seed * 127.1f + 311.7f) * 74.9414f;
-			offsetY = (seed * 269.5f + 183.3f) * 74.9414f;
+			offsetX = (seed * 127.1f + 311.7f) * 0.1f;
+			offsetY = (seed * 269.5f + 183.3f) * 0.1f;
 		}
 
 		// 3d seed gen
 		inline void seedOffset(int seed, float& offsetX, float& offsetY, float& offsetZ) {
-			offsetX = (seed * 127.1f + 311.7f) * 74.9414f;
-			offsetY = (seed * 269.5f + 183.3f) * 74.9414f;
-			offsetZ = (seed * 419.2f + 371.9f) * 74.9414f;
+			offsetX = (seed * 127.1f + 311.7f) * 0.1f;
+			offsetY = (seed * 269.5f + 183.3f) * 0.1f;
+			offsetZ = (seed * 419.2f + 371.9f) * 0.1f;
 		}
 	}
 }

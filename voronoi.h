@@ -56,7 +56,7 @@ namespace gowrllib
 			float detail = 0.5f, int seed = 0)
 		{
 			float sx, sy, sz;
-			util::seedOffset(seed, sx, sy, sz;
+			util::seedOffset(seed, sx, sy, sz);
 			return noiseFracCore(x + sx, y + sy, z + sz, output, calc, octaves, persistence, detail);
 		}
 
