@@ -20,6 +20,9 @@
     <Filter Include="Examples">
       <UniqueIdentifier>{0921295e-a735-4929-b68c-126b5a60819a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\GLSL">
+      <UniqueIdentifier>{745cab1b-6e3e-42d4-8b9c-126a38ac5d18}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="gowrllib.h">
@@ -42,6 +45,18 @@
     </ClInclude>
     <ClInclude Include="voronoi.h">
       <Filter>Header Files\Noise</Filter>
+    </ClInclude>
+    <ClInclude Include="perlin_glsl.h">
+      <Filter>Header Files\GLSL</Filter>
+    </ClInclude>
+    <ClInclude Include="simplex_glsl.h">
+      <Filter>Header Files\GLSL</Filter>
+    </ClInclude>
+    <ClInclude Include="voronoi_glsl.h">
+      <Filter>Header Files\GLSL</Filter>
+    </ClInclude>
+    <ClInclude Include="shared_glsl.h">
+      <Filter>Header Files\GLSL</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

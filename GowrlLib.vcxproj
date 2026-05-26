@@ -127,11 +127,15 @@
   <ItemGroup>
     <ClInclude Include="gowrllib.h" />
     <ClInclude Include="perlin.h" />
+    <ClInclude Include="perlin_glsl.h" />
     <ClInclude Include="raymarching.h" />
+    <ClInclude Include="shared_glsl.h" />
     <ClInclude Include="simplex.h" />
+    <ClInclude Include="simplex_glsl.h" />
     <ClInclude Include="utilities\gowrlhash.h" />
     <ClInclude Include="utilities\gowrlmath.h" />
     <ClInclude Include="voronoi.h" />
+    <ClInclude Include="voronoi_glsl.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="visualtest.cpp" />
