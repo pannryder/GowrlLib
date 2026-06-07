@@ -42,6 +42,12 @@ namespace gowrllib
 			return a * y;
 		}
 
+		inline float fastPow(float base, float exp) {
+			union { float f; uint32_t i; } u = { base };
+			u.i = (uint32_t)(exp * (u.i - 0x3f7a3bea) + 0x3f7a3bea);
+			return u.f;
+		}
+
 		// Smooth interpolation curve as defined by Ken Perlin
 		// Flattens value to zero slope at t=0 and t=1 in order to prevent grid artifacts
 		inline float fade(float t)
@@ -112,6 +118,9 @@ namespace gowrllib
 		}
 
 		// Seed generation
+		// Converts a seed integer into a large coordinate offset
+		// Uses large primes to avoid patterns at low seed values
+
 		// 2D seed gen
 		inline void seedOffset(int seed, float& offsetX, float& offsetY) {
 			offsetX = (seed * 127.1f + 311.7f) * 0.1f;

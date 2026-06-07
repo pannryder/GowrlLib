@@ -46,17 +46,26 @@
     <ClInclude Include="voronoi.h">
       <Filter>Header Files\Noise</Filter>
     </ClInclude>
-    <ClInclude Include="perlin_glsl.h">
+    <ClInclude Include="glsl\raymarch_glsl.h">
       <Filter>Header Files\GLSL</Filter>
     </ClInclude>
-    <ClInclude Include="simplex_glsl.h">
+    <ClInclude Include="glsl\sdf_glsl.h">
       <Filter>Header Files\GLSL</Filter>
     </ClInclude>
-    <ClInclude Include="voronoi_glsl.h">
+    <ClInclude Include="glsl\perlin_glsl.h">
       <Filter>Header Files\GLSL</Filter>
     </ClInclude>
-    <ClInclude Include="shared_glsl.h">
+    <ClInclude Include="glsl\shared_glsl.h">
       <Filter>Header Files\GLSL</Filter>
+    </ClInclude>
+    <ClInclude Include="glsl\simplex_glsl.h">
+      <Filter>Header Files\GLSL</Filter>
+    </ClInclude>
+    <ClInclude Include="glsl\voronoi_glsl.h">
+      <Filter>Header Files\GLSL</Filter>
+    </ClInclude>
+    <ClInclude Include="sdf.h">
+      <Filter>Header Files\Ray Marching</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

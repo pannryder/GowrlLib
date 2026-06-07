@@ -17,7 +17,8 @@ namespace gowrllib
 	{
 		Euclidean,
 		Manhattan,
-		Chebyshev
+		Chebyshev,
+		Minkowski
 	};
 
 	class Voronoi
@@ -25,39 +26,39 @@ namespace gowrllib
 	public:
 
 		// -- Base 2D with seeds --
-		static float noise(float x, float y, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int seed = 0) {
+		static float noise(float x, float y, float jitter, float minkExp, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int seed = 0) {
 			float sx, sy;
 			util::seedOffset(seed, sx, sy);
-			return noiseCore(x + sx, y + sy, output, calc);
+			return noiseCore(x + sx, y + sy, jitter, minkExp, output, calc);
 		}
 
 		// -- Base 3D with seeds --
-		static float noise(float x, float y, float z, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int seed = 0) {
+		static float noise(float x, float y, float z, float jitter, float minkExp, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int seed = 0) {
 			float sx, sy, sz;
 			util::seedOffset(seed, sx, sy, sz);
-			return noiseCore(x + sx, y + sy, z + sz, output, calc);
+			return noiseCore(x + sx, y + sy, z + sz, jitter, minkExp, output, calc);
 		}
 
 		// -- Fractal 2D with seeds --
-		static float noiseFrac(float x, float y,
+		static float noiseFrac(float x, float y, float jitter, float minkExp,
 			VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean,
 			int octaves = 4, float persistence = 2.0f,
 			float detail = 0.5f, int seed = 0)
 		{
 			float sx, sy;
 			util::seedOffset(seed, sx, sy);
-			return noiseFracCore(x + sx, y + sy, output, calc, octaves, persistence, detail);
+			return noiseFracCore(x + sx, y + sy, jitter, minkExp, output, calc, octaves, persistence, detail);
 		}
 
 		// -- Fractal 3D with seeds --
-		static float noiseFrac(float x, float y, float z,
+		static float noiseFrac(float x, float y, float z, float jitter, float minkExp,
 			VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean,
 			int octaves = 4, float persistence = 2.0f,
 			float detail = 0.5f, int seed = 0)
 		{
 			float sx, sy, sz;
 			util::seedOffset(seed, sx, sy, sz);
-			return noiseFracCore(x + sx, y + sy, z + sz, output, calc, octaves, persistence, detail);
+			return noiseFracCore(x + sx, y + sy, z + sz, jitter, minkExp, output, calc, octaves, persistence, detail);
 		}
 
 	private:
@@ -67,7 +68,7 @@ namespace gowrllib
 		/// Returns a value roughly in range of -1 to 1 ///
 		///////////////////////////////////////////////////
 
-		static float noiseCore(float x, float y, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean)
+		static float noiseCore(float x, float y, float jitter, float minkExp = 0.5f, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean)
 		{
 			int xi = util::fastFloor(x);
 			int yi = util::fastFloor(y);
@@ -87,8 +88,8 @@ namespace gowrllib
 					int cy = yi + dy;
 
 					// "Random" seed generation
-					float fx = cx + util::fract(util::hash(cx, cy) * (1.0f / 255.0f));
-					float fy = cy + util::fract(util::hash(cx + 127, cy) * (1.0f / 255.0f));
+					float fx = cx + 0.5f + (util::fract(util::hash(cx, cy) * (1.0f / 255.0f)) - 0.5f) * jitter;
+					float fy = cy + 0.5f + (util::fract(util::hash(cx + 127, cy) * (1.0f / 255.0f)) - 0.5f) * jitter;
 
 					
 					float distX = x - fx;
@@ -113,6 +114,9 @@ namespace gowrllib
 						dist = util::fastMax(util::fastAbs(distX), util::fastAbs(distY));
 						break;
 						}
+					case VoronoiCalc::Minkowski:
+						dist = util::fastPow(util::fastPow(util::fastAbs(distX), minkExp) + util::fastPow(util::fastAbs(distY), minkExp),1.0f / minkExp);
+						break;
 					}
 
 					// Update f1 and f2
@@ -139,7 +143,7 @@ namespace gowrllib
 		/// 3D Voronoi Noise //////////////////////////////
 		/// Returns a value roughly in range of -1 to 1 ///
 		///////////////////////////////////////////////////
-		static float noiseCore(float x, float y, float z, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean)
+		static float noiseCore(float x, float y, float z, float jitter, float minkExp = 0.5f, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean)
 		{
 			int xi = util::fastFloor(x);
 			int yi = util::fastFloor(y);
@@ -150,6 +154,7 @@ namespace gowrllib
 			
 			int CX = 0;
 			int CY = 0;
+			int CZ = 0;
 
 			// Search in 3x3 neighbourhood of cells
 			for (int dz = -1; dz <= 1; dz++)
@@ -163,9 +168,9 @@ namespace gowrllib
 						int cz = zi + dz;
 
 						// "Random" seed generation
-						float fx = cx + util::fract(util::hash(cx, cy, cz) * (1.0f / 255.0f));
-						float fy = cy + util::fract(util::hash(cx + 127, cy, cz) * (1.0f / 255));
-						float fz = cz + util::fract(util::hash(cx, cy + 127, cz) * (1.0f / 255));
+						float fx = cx + 0.5 + (util::fract(util::hash(cx, cy, cz) * (1.0f / 255.0f)) - 0.5f) * jitter;
+						float fy = cy + 0.5 + (util::fract(util::hash(cx + 127, cy, cz) * (1.0f / 255)) - 0.5f) * jitter;
+						float fz = cz + 0.5 + (util::fract(util::hash(cx, cy + 127, cz) * (1.0f / 255)) - 0.5f) * jitter;
 
 						// Distance from sample point to this seeded point
 						float distX = x - fx;
@@ -193,6 +198,13 @@ namespace gowrllib
 							dist = util::fastMax(util::fastMax(util::fastAbs(distX), util::fastAbs(distZ)), util::fastMax(util::fastAbs(distY), util::fastAbs(distZ)));
 							break;
 						}
+						case VoronoiCalc::Minkowski:
+							dist = util::fastPow(
+								util::fastPow(util::fastAbs(distX), minkExp) +
+								util::fastPow(util::fastAbs(distY), minkExp) +
+								util::fastPow(util::fastAbs(distZ), minkExp),
+								1.0f / minkExp);
+							break;
 						}
 
 
@@ -202,6 +214,7 @@ namespace gowrllib
 							f1 = dist;
 							CX = cx;
 							CY = cy;
+							CZ = cz;
 						}
 						else if (dist < f2) 
 						{
@@ -212,10 +225,10 @@ namespace gowrllib
 				}
 			}
 
-			return selectOutput(f1, f2, CX, CY, output);
+			return selectOutput(f1, f2, CX, CY, CZ, output);
 		}
 
-		static float noiseFracCore(float x, float y, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int octave = 1, float persistence = 1.0f, float detail = 1.0f)
+		static float noiseFracCore(float x, float y, float jitter, float minkExp, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int octave = 1, float persistence = 1.0f, float detail = 1.0f)
 		{
 			float res = 0;
 			float frequency = 1;
@@ -224,7 +237,7 @@ namespace gowrllib
 
 			for (int i = 0; i < octave; i++)
 			{
-				res += noiseCore(x * frequency, y * frequency, output, calc) * amplitude;
+				res += noiseCore(x * frequency, y * frequency, jitter, minkExp, output, calc) * amplitude;
 
 				maxValue += amplitude;
 
@@ -236,7 +249,7 @@ namespace gowrllib
 			return res / maxValue;
 		}
 
-		static float noiseFracCore(float x, float y, float z, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int octave = 1, float persistence = 1.0f, float detail = 1.0f)
+		static float noiseFracCore(float x, float y, float z, float jitter, float minkExp, VoronoiOutput output = VoronoiOutput::F1, VoronoiCalc calc = VoronoiCalc::Euclidean, int octave = 1, float persistence = 1.0f, float detail = 1.0f)
 		{
 			float res = 0;
 			float frequency = 1;
@@ -245,7 +258,7 @@ namespace gowrllib
 
 			for (int i = 0; i < octave; i++)
 			{
-				res += noiseCore(x * frequency, y * frequency, z * frequency, output, calc) * amplitude;
+				res += noiseCore(x * frequency, y * frequency, z * frequency, jitter, minkExp, output, calc) * amplitude;
 
 				maxValue += amplitude;
 
@@ -274,6 +287,22 @@ namespace gowrllib
 				return util::clamp(f2 - f1, 0.0f, 1.0f);
 			case VoronoiOutput::Diagram:
 				return util::fract(util::hash(CX, CY) * (1.0f / 225.0f));
+			default:
+				return 0.0f;
+			}
+		}
+
+		// 3D Variant
+		static float selectOutput(float f1, float f2, int CX, int CY, int CZ, VoronoiOutput output) {
+			switch (output) {
+			case VoronoiOutput::F1:
+				return util::clamp(f1, 0.0f, 1.0f);
+			case VoronoiOutput::F2:
+				return util::clamp(f2, 0.0f, 1.0f);
+			case VoronoiOutput::F2MinusF1:
+				return util::clamp(f2 - f1, 0.0f, 1.0f);
+			case VoronoiOutput::Diagram:
+				return util::fract(util::hash(CX, CY, CZ) * (1.0f / 225.0f));
 			default:
 				return 0.0f;
 			}

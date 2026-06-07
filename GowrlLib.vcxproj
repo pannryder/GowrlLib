@@ -125,17 +125,20 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="glsl\perlin_glsl.h" />
+    <ClInclude Include="glsl\raymarch_glsl.h" />
+    <ClInclude Include="glsl\sdf_glsl.h" />
+    <ClInclude Include="glsl\shared_glsl.h" />
+    <ClInclude Include="glsl\simplex_glsl.h" />
+    <ClInclude Include="glsl\voronoi_glsl.h" />
     <ClInclude Include="gowrllib.h" />
     <ClInclude Include="perlin.h" />
-    <ClInclude Include="perlin_glsl.h" />
     <ClInclude Include="raymarching.h" />
-    <ClInclude Include="shared_glsl.h" />
+    <ClInclude Include="sdf.h" />
     <ClInclude Include="simplex.h" />
-    <ClInclude Include="simplex_glsl.h" />
     <ClInclude Include="utilities\gowrlhash.h" />
     <ClInclude Include="utilities\gowrlmath.h" />
     <ClInclude Include="voronoi.h" />
-    <ClInclude Include="voronoi_glsl.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="visualtest.cpp" />
